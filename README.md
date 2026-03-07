@@ -109,6 +109,8 @@ The interface consists of two main panels:
 | **Agent Communication Log** (left) | Displays the real-time dialogue between agents, including timestamps and agent roles (Coordinator, Reviewer, FeatureAgent, System) |
 | **Final Report** (right) | Renders the final fraud assessment report in Markdown format, including Executive Summary, Key Evidence table, and Conclusion |
 
+<img width="2067" height="1242" alt="web" src="https://github.com/user-attachments/assets/969eaea0-3676-49ce-965c-32dfb60d2fac" />
+
 ---
 
 ## System Architecture
@@ -141,4 +143,5 @@ Results displayed in Web UI
 - **`One or both models failed to load`** — Verify that the GGUF filenames in `models/` match the paths configured in `app.py`.
 - **Slow inference** — Ensure `llama-cpp-python` is compiled with CUDA support. Check that `n_gpu_layers` in `app.py` is set appropriately for your GPU.
 - **Report not rendering** — Clear your browser cache and reload. The report panel uses `marked.js` to render Markdown to HTML.
+
 
