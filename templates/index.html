@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAS Fraud Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { background-color: #111827; font-family: 'Inter', sans-serif; }
+        .agent-icon { width: 32px; height: 32px; }
+        #report-markdown h2 { font-size: 1.25rem; font-weight: 600; border-bottom: 1px solid #4B5563; padding-bottom: 4px; margin-top: 1rem; }
+        #report-markdown h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.8rem; }
+        #report-markdown ul { list-style-type: disc; margin-left: 1.5rem; }
+        #report-markdown li { margin-bottom: 0.25rem; }
+        #report-markdown p { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body class="text-gray-200 p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">Heterogeneous Multi-Agent System</h1>
+            <p class="text-lg text-gray-400">Fraud Detection & Early Prediction (LLM-Debate Driven)</p>
+        </header>
+
+        <div class="bg-gray-800 shadow-lg rounded-lg p-6 mb-8">
+
+            <div class="mb-4">
+                <label for="tx-index" class="block text-sm font-medium text-gray-300 mb-1">
+                    test index:
+                </label>
+                <input type="number" id="tx-index" value="0" class="w-full bg-gray-700 text-white p-2 rounded border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button id="run-button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                Run analysis
+            </button>
+            <div id="loading-spinner" class="hidden text-center mt-4">
+                <svg class="animate-spin h-6 w-6 text-white mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="mt-2 text-sm text-gray-400">Running analysis... this may take up to 60 seconds.</p>
+            </div>
+            <div id="error-message" class="hidden bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded-lg mt-4" role="alert">
+                <strong class="font-bold">Analysis Failed!</strong>
+                <span id="error-text" class="block sm:inline"></span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <div class="lg:col-span-2 bg-gray-800 shadow-lg rounded-lg p-6">
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-gray-600 pb-2">Agent Communication Log</h2>
+                <div id="dialogue-log" class="space-y-4 h-96 overflow-y-auto pr-2">
+                    <p class="text-gray-500 italic">Dialogue will appear here...</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1 bg-gray-800 shadow-lg rounded-lg p-6">
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-gray-600 pb-2">Final Report</h2>
+                <div id="report-markdown" class="prose prose-invert text-gray-300">
+                    <p class="text-gray-500 italic">Analysis pending...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const runButton = document.getElementById('run-button');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const dialogueLog = document.getElementById('dialogue-log');
+        const reportEl = document.getElementById('report-markdown');
+
+        // Agent styling map
+        const agentStyles = {
+            'CA': { 'icon': '🧠', 'color': 'text-blue-300' },
+            'ReA': { 'icon': '🧐', 'color': 'text-yellow-300' },
+            'FA': { 'icon': '🛠️', 'color': 'text-green-300' },
+            'RA': { 'icon': '📝', 'color': 'text-purple-300' },
+            'SYS': { 'icon': '⚙️', 'color': 'text-red-400' }
+        };
+
+        runButton.addEventListener('click', async () => {
+            // 1. Reset UI
+            runButton.disabled = true;
+            loadingSpinner.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            dialogueLog.innerHTML = '<p class="text-gray-500 italic">Running analysis...</p>';
+            reportEl.innerHTML = '<p class="text-gray-500 italic">Analysis pending...</p>';
+
+            // --- FIX: Get row index from input ---
+            const txIndexInput = document.getElementById('tx-index');
+            const txIndex = parseInt(txIndexInput.value) || 0;
+
+            try {
+                // 2. Call Flask API
+                // --- FIX: Modify fetch to send JSON data ---
+                const response = await fetch('/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ index_to_test: txIndex })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                // 3. Display results
+                displayResults(data);
+
+            } catch (error) {
+                // 4. Handle fetch/network errors
+                displayError(`Network error: ${error.message}`);
+            } finally {
+                // 5. Re-enable button
+                runButton.disabled = false;
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+
+        function displayError(message) {
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+        }
+
+        function displayResults(data) {
+            // Check for backend-reported errors
+            if (data.error) {
+                displayError(data.error);
+            }
+
+            // 1. Render Dialogue
+            let dialogueHtml = '';
+            data.dialogue.forEach(msg => {
+                const style = agentStyles[msg.agent_id] || { 'icon': '❓', 'color': 'text-gray-400' };
+                dialogueHtml += `
+                    <div class="flex items-start space-x-3">
+                        <span class="agent-icon text-2xl">${style.icon}</span>
+                        <div class="flex-1">
+                            <span class_name="font-bold ${style.color}">${msg.agent_name}</span>
+                            <span class="text-xs text-gray-500 ml-2">[${msg.timestamp}]</span>
+                            <p class="text-gray-300 text-sm whitespace-pre-wrap">${escapeHTML(msg.text)}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            dialogueLog.innerHTML = dialogueHtml;
+            dialogueLog.scrollTop = dialogueLog.scrollHeight; // Auto-scroll to bottom
+
+            // 2. Render Markdown Report
+            if (data.report_markdown) {
+                reportEl.innerHTML = marked.parse(data.report_markdown);
+            } else {
+                reportEl.innerHTML = '<p class="text-red-400 italic">Failed to generate report.</p>';
+            }
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        // Initial setup for marked.js
+        marked.setOptions({
+            gfm: true,
+            breaks: true,
+            sandbox: true
+        });
+    </script>
+</body>
+</html>
