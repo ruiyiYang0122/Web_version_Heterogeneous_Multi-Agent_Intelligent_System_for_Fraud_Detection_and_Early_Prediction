@@ -11,7 +11,7 @@ from agents.base_agent import BaseAgent
 # Define paths
 DATA_PATH = './data'
 TRAIN_SAMPLE_PATH = f'{DATA_PATH}/train_sample.parquet'
-TEST_SAMPLE_PATH = f'{DATA_PATH}/balanced_data_shuffled.parquet'
+TEST_SAMPLE_PATH = f'{DATA_PATH}/test_sample.parquet'
 
 
 class FeatureAgent(BaseAgent):
