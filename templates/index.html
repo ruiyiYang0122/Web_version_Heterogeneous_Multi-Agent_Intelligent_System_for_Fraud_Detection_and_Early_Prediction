@@ -5,15 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MAS Fraud Detection System</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
     <style>
         body { background-color: #111827; font-family: 'Inter', sans-serif; }
         .agent-icon { width: 32px; height: 32px; }
-        #report-markdown h2 { font-size: 1.25rem; font-weight: 600; border-bottom: 1px solid #4B5563; padding-bottom: 4px; margin-top: 1rem; }
-        #report-markdown h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.8rem; }
-        #report-markdown ul { list-style-type: disc; margin-left: 1.5rem; }
-        #report-markdown li { margin-bottom: 0.25rem; }
-        #report-markdown p { margin-bottom: 0.5rem; }
+        #report-markdown { overflow-wrap: break-word; word-break: break-word; }
+        #report-markdown h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; color: #F9FAFB; }
+        #report-markdown h2 { font-size: 1.25rem; font-weight: 600; border-bottom: 1px solid #4B5563; padding-bottom: 4px; margin-top: 1rem; margin-bottom: 0.5rem; color: #F3F4F6; }
+        #report-markdown h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.8rem; margin-bottom: 0.4rem; }
+        #report-markdown p { margin-bottom: 0.5rem; line-height: 1.6; }
+        #report-markdown ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 0.5rem; }
+        #report-markdown ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 0.5rem; }
+        #report-markdown li { margin-bottom: 0.25rem; line-height: 1.5; }
+        #report-markdown table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; }
+        #report-markdown th, #report-markdown td { border: 1px solid #4B5563; padding: 6px 10px; text-align: left; }
+        #report-markdown th { background-color: #374151; font-weight: 600; }
+        #report-markdown pre { background-color: #1F2937; padding: 0.75rem; border-radius: 4px; overflow-x: auto; margin: 0.5rem 0; }
+        #report-markdown code { background-color: #1F2937; padding: 2px 4px; border-radius: 2px; font-size: 0.875rem; }
+        #report-markdown strong { font-weight: 600; color: #F3F4F6; }
     </style>
 </head>
 <body class="text-gray-200 p-4 md:p-8">
@@ -175,8 +184,7 @@
         // Initial setup for marked.js
         marked.setOptions({
             gfm: true,
-            breaks: true,
-            sandbox: true
+            breaks: true
         });
     </script>
 </body>
