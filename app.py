@@ -5,10 +5,9 @@ from flask import Flask, render_template, jsonify, request
 from main import run_mas_orchestration as run_the_analysis_task
 from llama_cpp import Llama
 
-# --- New: Model Loading Settings ---
-# Replace this path with the exact GGUF filename you downloaded
-MODEL_GGUF_FILE = "llama-pro-8b.Q5_K_M.gguf"
-MODEL_PATH = f"./models/{MODEL_GGUF_FILE}"
+# --- Model Loading Settings ---
+ANALYST_MODEL_PATH = "./models/llama-3-8b-q4_k_m_analyst.gguf"
+SKEPTIC_MODEL_PATH = "./models/llama-3-8b-q4_k_m_skeptic.gguf"
 
 
 def load_global_model(model_path):
@@ -49,9 +48,9 @@ logging.basicConfig(level=logging.INFO)
 app.logger.setLevel(logging.INFO)
 
 # --- Global Model Loading ---
-# This will run once when you execute `python app.py`
-# LLM_MODEL will hold the loaded Llama instance, or None
-LLM_MODEL = load_global_model(MODEL_PATH)
+# Load both models once at startup
+ANALYST_MODEL = load_global_model(ANALYST_MODEL_PATH)
+SKEPTIC_MODEL = load_global_model(SKEPTIC_MODEL_PATH)
 
 
 @app.route('/')
@@ -73,10 +72,10 @@ def run_analysis():
         target_index = data.get('index_to_test', 0)  # # Defaults to 0
         app.logger.info(f"Target transaction index: {target_index}")
 
-        # --- FIX: Pass the (potentially loaded) model to the orchestration function ---
         results = run_the_analysis_task(
             target_index=target_index,
-            llm_model=LLM_MODEL  # Pass in the globally loaded model
+            analyst_model=ANALYST_MODEL,
+            skeptic_model=SKEPTIC_MODEL
         )
 
         app.logger.info("MAS analysis complete. Returning results.")

@@ -3,4 +3,3 @@ pandas
 pyarrow
 python-dotenv
 llama-cpp-python
-tqdm

@@ -42,8 +42,8 @@ def run_mas_orchestration(target_index, analyst_model=None, skeptic_model=None):
         return {
             "error": error_msg,
             "final_decision": "",
-            "final_report": "",
-            "dialogue_log": []
+            "report_markdown": "",
+            "dialogue": []
         }
 
     # Initialize recorder
@@ -156,8 +156,8 @@ def run_mas_orchestration(target_index, analyst_model=None, skeptic_model=None):
         # === 13. Return Results ===
         return {
             "final_decision": final_decision,
-            "final_report": report_markdown,
-            "dialogue_log": recorder.dialogue,
+            "report_markdown": report_markdown,
+            "dialogue": recorder.dialogue,
             "evidence_package": evidence_package
         }
 
@@ -168,7 +168,7 @@ def run_mas_orchestration(target_index, analyst_model=None, skeptic_model=None):
         return {
             "error": str(e),
             "final_decision": "",
-            "final_report": "",
-            "dialogue_log": recorder.dialogue
+            "report_markdown": "",
+            "dialogue": recorder.dialogue
         }
 
