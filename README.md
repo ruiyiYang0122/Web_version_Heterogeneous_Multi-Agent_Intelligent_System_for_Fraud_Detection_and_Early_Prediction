@@ -3,7 +3,7 @@
 - Dataset Source: https://www.kaggle.com/datasets/ealaxi/banksim1/data
 - Base Model Source: https://huggingface.co/meta-llama
 
-> **完整的训练及批量测试请见：** https://github.com/ruiyiYang0122/Local_Llama_Heterogeneous_Multi-agent_Intelligent_system_for_fraud_detection_and_early_prediction.git
+> **For complete training and batch testing, please see：** https://github.com/ruiyiYang0122/Local_Llama_Heterogeneous_Multi-agent_Intelligent_system_for_fraud_detection_and_early_prediction.git
 
 This is the **Web Demo** version of the Heterogeneous Multi-Agent System (MAS) for fraud detection. It provides an interactive web interface that allows you to select individual transactions from the test dataset and observe the full multi-agent debate process in real time.
 
@@ -141,3 +141,4 @@ Results displayed in Web UI
 - **`One or both models failed to load`** — Verify that the GGUF filenames in `models/` match the paths configured in `app.py`.
 - **Slow inference** — Ensure `llama-cpp-python` is compiled with CUDA support. Check that `n_gpu_layers` in `app.py` is set appropriately for your GPU.
 - **Report not rendering** — Clear your browser cache and reload. The report panel uses `marked.js` to render Markdown to HTML.
+
